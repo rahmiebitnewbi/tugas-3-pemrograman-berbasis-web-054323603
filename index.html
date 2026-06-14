@@ -2,20 +2,141 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>SITTA UT - Portal Tugas 2</title>
-    <link rel="stylesheet" href="css/style.css">
+    <title>SITTA UT - Sistem Informasi</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+    <style>
+        
+        body { font-family: sans-serif; margin: 0; }
+        nav { background: #002855; padding: 15px; color: white; display: flex; gap: 10px; align-items: center; }
+        button { padding: 8px 16px; cursor: pointer; border: none; }
+        button.active { background: #ffcc00; color: #000; font-weight: bold; }
+        .container { padding: 20px; }
+    </style>
 </head>
 <body>
+
+<div id="app">
     <nav>
-        <h2>SITTA UT (Vue.js Framework)</h2>
+        
+        <button @click="state.tab='home'" :class="{ 'active': state.tab === 'home' }">Home</button>
+        <button @click="state.tab='stok'" :class="{ 'active': state.tab === 'stok' }">Stok Bahan Ajar</button>
+        <button @click="state.tab='tracking'" :class="{ 'active': state.tab === 'tracking' }">Tracking</button>
+        <button @click="state.tab='restock'" :class="{ 'active': state.tab === 'restok' }">Restock</button>
     </nav>
-    <div class="container" style="text-align: center; margin-top: 80px; max-width: 700px;">
-        <h2>Sistem Informasi Transaksi dan Tata Kelola Bahan Ajar</h2>
-        <p style="margin-bottom: 30px; color: #666;">Selamat Datang di Portal Utama SITTA</p>
-        <div style="display: flex; gap: 20px; justify-content: center;">
-            <button onclick="window.location.href='stok.html'" style="padding: 15px 25px;">📦 Halaman Stok Bahan Ajar</button>
-            <button onclick="window.location.href='tracking.html'" style="padding: 15px 25px; background-color: #002855; color: white;">🚚 Tracking Delivery Order</button>
+
+    <div class="container home-container" v-if="state.tab === 'home'">
+        <img src="assets/img/images (1).jpg" alt="Logo SITTA" style="width: 300px; margin-bottom: 20px;">
+        <h1>Selamat Datang di SITTA </h1> 
+        <h2>Sistem Informasi Bahan Ajar</h2>
+        <div class="button-group">
+            <button @click="state.tab='stok'">Kelola Stok Bahan Ajar</button>
+            <button @click="state.tab='tracking'">Tracking Delivery Order</button>
         </div>
     </div>
+
+    <div class="container" v-if="state.tab === 'stok'">
+        <div style="margin-bottom: 20px; padding: 15px; background: #eee; border-radius: 8px;">
+            <input type="text" 
+               v-model="filter.cari" 
+               @keyup.enter="cariData" 
+               placeholder="Cari data (Tekan Enter)">
+            
+            <button @click="openModal('create')" class="btn-action">
+                Tambah Bahan Ajar
+            </button>
+            
+            
+            <select v-model="filter.upbjj" style="margin: 10px;">
+                <option value="">Semua UT-Daerah</option>
+                <option v-for="d in upbjjList" :value="d">{{ d }}</option>
+            </select>
+
+            <select v-model="filter.kategori" v-if="filter.upbjj">
+                <option value="">Semua Kategori</option>
+                <option v-for="k in kategoriList" :value="k">{{ k }}</option>
+            </select>
+
+
+            <select v-model="sortBy">
+                <option value="judul">Urut Judul</option>
+                <option value="stok">Urut Stok</option>
+                <option value="harga">Urut Harga</option>
+            </select>
+
+            <label style="margin-left: 10px;">
+                <input type="checkbox" v-model="filter.hanyaStokMenipis"> Stok Menipis
+            </label>
+
+            <button @click="resetFilters" style="margin-left: 10px; background: #ff4d4d; color: white;">
+                Reset
+            </button>
+            
+        </div>
+
+
+        <ba-stock-table 
+            :items="filteredStok" 
+            @delete="handleDelete" 
+            @edit="openModal('edit', $event)">
+        </ba-stock-table>
+    </div>
+    <div class="container" v-if="state.tab === 'tracking'">
+            <do-tracking 
+                :tracking-list="trackingFormatted" 
+                :paket-list="paket"
+                :upbjj-list="upbjjList"
+                @save-do="handleSaveTracking">
+            </do-tracking>
+
+
+        </div>
+    <div class="container" v-if="state.tab === 'restock'">
+        <h3>Daftar Restock (Stok Menipis)</h3>
+        
+        <div v-if="daftarPesananOtomatis.length > 0">
+            <table border="1" style="width: 100%; margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th>Kode MK</th>
+                        <th>Judul Modul</th>
+                        <th>Stok</th>
+                        <th>Safety Stock</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr v-for="item in daftarPesananOtomatis" :key="item.kode">
+                        <td>{{ item.kode }}</td>
+                        <td>{{ item.judul }}</td>
+                        <td style="color: red; font-weight: bold;">{{ item.qty }}</td>
+                        <td>{{ item.safety }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div v-else style="padding: 20px; text-align: center; color: green;">
+            <p>Semua stok dalam kondisi aman. Tidak ada pengadaan yang diperlukan.</p>
+        </div>
+    </div>
+
+    <app-modal :show="state.isModalOpen" @close="state.isModalOpen = false">
+        <order-form 
+            @save="handleSave" 
+            @close="state.isModalOpen = false">
+        </order-form>
+    </app-modal>
+</div>
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/vue@2/dist/vue.js"></script>
+<script src="js/services/api.js"></script>
+<script src="js/components/stock-table.js"></script>
+<script src="js/components/do-tracking.js"></script>
+<script src="js/components/order-form.js"></script>
+<script src="js/components/status-badge.js"></script>
+<script src="js/components/app-modal.js"></script>
+<script src="js/app.js"></script>
+
 </body>
 </html>

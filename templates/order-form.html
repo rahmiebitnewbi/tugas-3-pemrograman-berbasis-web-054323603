@@ -1,0 +1,23 @@
+<template id="tpl-order-form">
+    <div>
+        <h3>{{ isEditing ? 'Edit Data' : 'Tambah Data Baru' }}</h3>
+        
+        <input v-model="form.judul" placeholder="Judul Bahan Ajar" @keyup.enter="saveData">
+        <input type="number" v-model.number="form.qty" placeholder="Jumlah Stok" @keyup.enter="saveData">
+        
+        <button type="button" 
+                @click="saveData" 
+                @mouseover="hoverEffect = true" 
+                @mouseleave="hoverEffect = false"
+                :style="{ 
+                    backgroundColor: hoverEffect ? '#ffcc00' : '#002855', 
+                    color: hoverEffect ? '#000' : '#fff',
+                    padding: '10px 20px',
+                    border: 'none',
+                    cursor: 'pointer',
+                    transition: '0.3s' 
+                }">
+            Simpan Data
+        </button>
+    </div>
+</template>

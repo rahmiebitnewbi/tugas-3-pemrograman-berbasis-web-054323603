@@ -1,0 +1,64 @@
+<template id="tpl-do-tracking">
+    <div class="container">
+        <h3>Tracking Delivery Order</h3>
+        
+        <input 
+            type="text" 
+            v-model="searchQuery" 
+            placeholder="Cari No DO/NIM..."
+            @keyup.enter="handleSearch" 
+            @keyup.esc="resetSearch">
+    
+
+        <button @click="showForm = !showForm">Tambah DO Baru</button>
+
+        <table border="1" style="width:100%; border-collapse:collapse; margin-top:10px;">
+            <thead>
+                <tr>
+                    <th>No DO</th><th>NIM</th><th>Nama</th><th>Total</th><th>Status</th>
+                </tr>
+            </thead>
+            <tr v-for="item in filteredTracking">
+                <td>{{ item.noDO }}</td>
+                <td>{{ item.nim }}</td>
+                <td>{{ item.nama }}</td>
+                <td>{{ formatCurrency(item.total) }}</td>
+                <td>
+                    <button @click="addProgress(item)">Progress</button>
+                    <ul v-if="item.perjalanan && item.perjalanan.length > 0">
+                        <li v-for="p in item.perjalanan" style="font-size: 11px;">
+                            {{ p.waktu }} - {{ p.keterangan }}
+                        </li>
+                    </ul>
+                </td>
+            </tr>
+        </table>
+
+        <div v-if="showForm" style="border:1px solid #ccc; padding:15px; margin-top:15px;">
+            <h3>Input DO Baru: {{ generatedDO }}</h3>
+            <input v-model="form.nim" placeholder="NIM" required>
+            <input v-model="form.nama" placeholder="Nama" required>
+            <input type="text" v-model="form.tanggal" placeholder="Contoh: 14 Juni 2026" required>
+            <select v-model="form.ekspedisi">
+                <option value="">-- Pilih Ekspedisi --</option>
+                <option value="JNE Reguler">JNE Reguler</option>
+                <option value="JNE Express">JNE Express</option>
+                <option value="JNT">JNT</option>
+            </select>
+
+            <select v-model="form.paketKode" @change="updateDetail">
+                <option value="">-- Pilih Paket --</option>
+                <option v-for="p in paketList" :value="p.kode">{{ p.kode }} - {{ p.nama }}</option>
+            </select>
+           
+            <div v-if="selectedPaket" style="background:#f9f9f9; padding:10px; margin:10px 0;">
+                <strong>Detail Paket:</strong>
+                <p>Isi: {{ selectedPaket.isi.join(', ') }}</p>
+                <p>Harga: Rp {{ selectedPaket.harga.toLocaleString('id-ID') }}</p>
+            </div>
+
+            <button type="button" @click="saveDO">Simpan Data</button>
+        </div>
+    </div>
+    
+</template>

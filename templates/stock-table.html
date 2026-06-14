@@ -1,0 +1,60 @@
+<template id="tpl-stock-table">
+    <style>
+    .tabel-stok {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 20px 0;
+        font-family: Arial, sans-serif;
+    }
+    .tabel-stok th, .tabel-stok td {
+        border: 1px solid #000 !important; /* Garis hitam tegas */
+        padding: 100px;
+        text-align: left;
+    }
+    .tabel-stok th {
+        background-color: #002855; /* Biru UT */
+        color: white;
+    }
+    .tabel-stok tr:nth-child(even) {
+        background-color: #f2f2f2;
+    }
+</style>
+
+<table class="tabel-stok">
+        <thead>
+            <tr>
+                <th>Kode / Judul</th>
+                <th>Kategori</th>
+                <th>UT-Daerah</th>
+                <th>Harga</th>
+                <th>Stok</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr v-for="item in items" :key="item.kode">
+                <td>{{ item.kode }} <br> <strong>{{ item.judul }}</strong></td>
+                <td>{{ item.kategori }}</td>
+                <td>{{ item.upbjj }}</td>
+                <td>Rp {{ item.harga.toLocaleString('id-ID') }}</td>
+                <td>{{ item.qty }}</td>
+                
+                <td @mouseover="showTooltip(item)" @mouseleave="hideTooltip()" style="position: relative;">
+                    <span :style="{ color: getStatusColor(item.qty, item.safety), fontWeight: 'bold' }">
+                        {{ getStatusText(item.qty, item.safety) }}
+                    </span>
+                    
+                    <div v-if="hoveredItem === item" style="position: absolute; background: #333; color: #fff; padding: 5px; border-radius: 4px; z-index: 1000; width: 150px; font-size: 11px;">
+                        <div v-html="item.catatanHTML"></div>
+                    </div>
+                </td>
+
+                <td>
+                    <button @click="$emit('edit', item)">Edit</button>
+                    <button @click="$emit('delete', item)">Hapus</button>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</template>
